@@ -175,7 +175,7 @@ main:focus { outline: none; }
 
   <div class="card" style="margin-bottom:16px">
     <div class="card-head">
-      <div><h2>Scorecard</h2><span class="note">Click a supplier for its breakdown · click a column to sort · red = below target</span></div>
+      <div><h2>Scorecard</h2><span class="note">Each row opens that supplier's breakdown, and each column header sorts the table. Scores below target are shown in red.</span></div>
       <span class="note" id="range-note"></span>
     </div>
     <div class="tablewrap"><table class="sc-table" id="table"></table></div>
@@ -195,8 +195,8 @@ main:focus { outline: none; }
     <p>Each KPI earns 0–100 points on a straight line from its floor (0 points) to its target (100 points), capped at both ends. The composite score is the weighted sum. Calculated from purchase-order data rolled up by month; the change column compares against the same-length period just before.</p>
     <p><b>Set your own weights:</b> type a weight for each KPI or untick the ones you don't track. Weights must add up to 100%. The scores above update right away, and the template you download includes only the columns for the KPIs you use.</p>
     <div class="tablewrap" style="margin:0"><table id="method-table" style="min-width:620px"></table></div>
-    <div class="wbar"><span class="note" id="w-status" aria-live="polite"></span><button class="btn" id="w-fix" hidden>Make total 100%</button><button class="btn" id="w-reset">Reset to research defaults</button></div>
-    <p><b>Tiers:</b> Preferred ≥ 85 · Approved 70–85 · Watch 55–70 · Probation &lt; 55.</p>
+    <div class="wbar"><span class="note" id="w-status" aria-live="polite"></span><button class="btn" id="w-fix" hidden>Make total 100%</button><button class="btn" id="w-reset">Reset to defaults</button></div>
+    <p><b>Tiers:</b> Preferred 85 and up · Approved 70 to under 85 · Watch 55 to under 70 · Probation under 55.</p>
     <p class="note">KPI definitions follow the SCOR perfect-order components (on time, in full, perfect condition, accurate documents; APICS, 2017) and the supplier-evaluation literature (Weber et al., 1991; Ho et al., 2010). The default weights, floors and targets are this tool's choices, not published benchmarks. Full definitions and citations are in the <a href="#own" class="to-own" style="color:var(--accent)">template</a>.</p>
     <p class="note">All suppliers and figures are fictional, generated for demonstration. Built with Python (data + scoring) and vanilla JavaScript/SVG.</p>
   </div>
@@ -204,7 +204,7 @@ main:focus { outline: none; }
   <div class="card" style="margin-top:16px" id="own">
     <details id="own-details">
       <summary>Score your own suppliers</summary>
-      <p class="note" style="margin-bottom:0">Start from the template: it has the exact columns for the KPIs you use, labeled sample rows, an Instructions tab explaining every field and unit, and the KPI definitions with your weights and sources. Delete the yellow SAMPLE rows, add one row per supplier per month, and drop the file below. The .xlsx remembers your weights.</p>
+      <p class="note" style="margin-bottom:0">Start from the template: it has the exact columns for the KPIs you use, labeled sample rows, an Instructions tab explaining every field and unit, and the KPI definitions with your weights and sources. The yellow SAMPLE rows are placeholders to replace with one row per supplier per month, and the finished file is read when dropped below. The .xlsx remembers your weights.</p>
       <div class="dl">
         <button class="btn primary" id="dl-xlsx">Download template (.xlsx)</button>
         <button class="btn" id="dl-csv">Download template (.csv)</button>
@@ -553,7 +553,7 @@ function renderStatus() {
   const ok = Math.abs(total - 100) < 1e-6 && KEYS.some(k => DRAFT[k] > 0);
   const isDefault = KEYS.every(k => Math.abs(W[k] - DEFAULT_W[k]) < 1e-9);
   document.getElementById("w-status").innerHTML = ok
-    ? `<span style="color:var(--good-ink)">Total 100%</span> · ${isDefault ? "research-based defaults" : "your weights (scores and the template use them)"}`
+    ? `<span style="color:var(--good-ink)">Total 100%</span> · ${isDefault ? "default weights" : "your weights (scores and the template use them)"}`
     : `<span style="color:var(--crit-ink)">Total ${fmtW(total)}: weights must add up to 100%.</span> Scores still use the last valid weights.`;
   document.getElementById("w-fix").hidden = ok;
   document.getElementById("w-reset").disabled = isDefault && ok;
@@ -1012,7 +1012,7 @@ function buildTemplate(w = W) {
   const para = (s, h = 32) => { kp.rows.push([{ v: s, s: S.para }]); const r = kp.rows.length; kp.merges.push(`A${r}:H${r}`); kp.heights[r] = h; };
   kp.rows.push([{ v: "How the score is calculated", s: S.title }]);
   para("Each KPI earns 0-100 points on a straight line from its floor (0 pts) to its target (100 pts), capped at both ends. The composite score is the weighted sum (weighted-point method; Monczka et al., 2021). KPIs are calculated from summed counts over the period, so larger months carry more weight.", 45);
-  kp.rows.push([{ v: isDef ? "Weights: research-based defaults." : "Weights: chosen on the page when this template was downloaded (also saved on the Settings tab, which the page reads back on upload).", s: S.bold }]);
+  kp.rows.push([{ v: isDef ? "Weights: this tool's defaults." : "Weights: chosen on the page when this template was downloaded (also saved on the Settings tab, which the page reads back on upload).", s: S.bold }]);
   kp.rows.push(["KPI", "Formula (template columns)", "Weight", "Floor (0 pts)", "Target (100 pts)", "Direction", "Why it matters", "Definition source"].map(v => ({ v, s: S.head })));
   KPIS.forEach(k => {
     kp.rows.push([{ v: k.label + (w[k.key] > 0 ? "" : " (off)"), s: S.wrap }, { v: k.formula, s: S.wrap }, { v: w[k.key] / 100, s: S.pct0 }, { v: k.floor / 100, s: S.pct1 }, { v: k.target / 100, s: S.pct1 },
