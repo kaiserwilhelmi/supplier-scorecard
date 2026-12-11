@@ -60,13 +60,13 @@
 body { margin: 0; background: var(--ink, #080c15); }
 .sc { color: var(--text); min-height: 100vh;
   font: 14px/1.45 var(--f-body, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
-  padding: 0 clamp(12px, 3vw, 40px) 48px; }
-.sc h1 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", sans-serif); font-weight: 600; letter-spacing: -0.015em; font-size: clamp(26px, 3.4vw, 32px); margin: 0 0 4px; }
+  padding: 0; }
+.sc h1 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", sans-serif); font-weight: 600; letter-spacing: -0.015em; font-size: var(--dw-h1, 44px); line-height: 1.12; margin: 0 0 10px; }
 .sc h2 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", sans-serif); font-weight: 600; letter-spacing: -0.015em; font-size: 19px; margin: 0 0 2px; }
-.sc .sub { color: var(--text-2); margin: 0; }
+.sc .sub { color: var(--text-2); margin: 0; font-size: var(--dw-lede, 18px); }
 .sc .note { color: var(--text-3); font-size: 12px; }
-.wrap { max-width: 1240px; margin: 0 auto; }
-.topbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+.wrap { max-width: var(--dw-frame, 1240px); margin: 0 auto; padding: 0 var(--dw-gutter, 16px); }
+.topbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin: var(--dw-top, 40px) 0 20px; }
 .badge-sample { display: inline-block; font-family: var(--f-body, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
   color: var(--text-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; margin-left: 8px; vertical-align: 3px; }
 .filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
@@ -75,18 +75,25 @@ body { margin: 0; background: var(--ink, #080c15); }
 .seg button + button { border-left: 1px solid var(--border); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-steel, #10151a); }
 .sc select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+/* the headline figures: one ruled row, a thin divider between figures */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 16px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.tiles > .card { border-top: 0; padding: 14px 18px; }
+.tiles > .card:first-child { padding-left: 0; }
+.tiles > .card + .card { border-left: 1px solid var(--border); }
+@media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles > .card:nth-child(odd) { border-left: 0; padding-left: 0; } .tiles > .card:nth-child(n+3) { border-top: 1px solid var(--border); } }
+/* sections sit on the page under a rule instead of in boxed panels */
+.card { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 18px 0 8px; }
 .tile .label { color: var(--text-2); font-size: 13px; }
 .tile .value { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .tile .ctx { color: var(--text-3); font-size: 12px; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
 @media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0,1fr); } }
 .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 12px; flex-wrap: wrap; }
-.tablewrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+.tablewrap { overflow-x: auto; }
 table.sc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 860px; }
 .sc-table th { text-align: right; font-weight: 600; font-size: 12px; color: var(--text-2); padding: 8px 8px; border-bottom: 1px solid var(--border);
-  white-space: nowrap; user-select: none; position: sticky; top: 0; background: var(--surface); }
+  white-space: nowrap; user-select: none; position: sticky; top: 0; background: var(--bg); }
 .sc-table th .sortb { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; min-height: 24px; display: inline-flex; align-items: center; }
 .sc-table th.l, .sc-table td.l { text-align: left; }
 .sc-table th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
@@ -153,7 +160,7 @@ main:focus { outline: none; }
   <div class="topbar">
     <div>
       <h1>Supplier Scorecard <span class="badge-sample">Sample data</span></h1>
-      <p class="sub">Office-supply distributor · 12 suppliers · weighted scoring on delivery, fill rate, quality, invoicing and price</p>
+      <p class="sub">A made-up office-supply distributor with 12 suppliers, each scored on delivery, fill rate, quality, invoicing and price.</p>
     </div>
     <div class="filters">
       <div class="seg" id="period" role="group" aria-label="Period">
@@ -168,7 +175,7 @@ main:focus { outline: none; }
 
   <div class="card" style="margin-bottom:16px">
     <div class="card-head">
-      <div><h2>Key findings</h2><span class="note" id="findings-note"></span></div>
+      <div><h2>Findings</h2><span class="note" id="findings-note"></span></div>
     </div>
     <ul class="insights" id="insights"></ul>
   </div>
@@ -184,21 +191,21 @@ main:focus { outline: none; }
   <div class="grid2">
     <div class="card" id="detail"></div>
     <div class="card">
-      <div class="card-head"><div><h2>Spend vs. performance</h2><span class="note">Where the money sits relative to supplier score</span></div></div>
+      <div class="card-head"><div><h2>Spend against score</h2><span class="note">Each dot is a supplier.</span></div></div>
       <div class="chart" id="matrix"></div>
       <div class="legend" id="matrix-legend"></div>
     </div>
   </div>
 
   <div class="card method" id="weights">
-    <h2>How the score works</h2>
+    <h2>Scoring</h2>
     <p>Each KPI earns 0–100 points on a straight line from its floor (0 points) to its target (100 points), capped at both ends. The composite score is the weighted sum. Calculated from purchase-order data rolled up by month; the change column compares against the same-length period just before.</p>
     <p><b>Set your own weights:</b> type a weight for each KPI or untick the ones you don't track. Weights must add up to 100%. The scores above update right away, and the template you download includes only the columns for the KPIs you use.</p>
     <div class="tablewrap" style="margin:0"><table id="method-table" style="min-width:620px"></table></div>
     <div class="wbar"><span class="note" id="w-status" aria-live="polite"></span><button class="btn" id="w-fix" hidden>Make total 100%</button><button class="btn" id="w-reset">Reset to defaults</button></div>
     <p><b>Tiers:</b> Preferred 85 and up · Approved 70 to under 85 · Watch 55 to under 70 · Probation under 55.</p>
     <p class="note">KPI definitions follow the SCOR perfect-order components (on time, in full, perfect condition, accurate documents; APICS, 2017) and the supplier-evaluation literature (Weber et al., 1991; Ho et al., 2010). The default weights, floors and targets are this tool's choices, not published benchmarks. Full definitions and citations are in the <a href="#own" class="to-own" style="color:var(--accent)">template</a>.</p>
-    <p class="note">All suppliers and figures are fictional, generated for demonstration. Built with Python (data + scoring) and vanilla JavaScript/SVG.</p>
+    <p class="note">All suppliers and figures are made up.</p>
   </div>
 
   <div class="card" style="margin-top:16px" id="own">
@@ -224,6 +231,7 @@ main:focus { outline: none; }
   </div>
 
 </main>
+<footer class="dw-foot"><span>© 2026 Dawson Wilhelmi</span><span>Hosted on GitHub Pages</span></footer>
 </div>
 </div>
 
@@ -349,7 +357,7 @@ function renderInsights({ list, total }) {
   const strategicRisk = bySpend.filter(s => s.score < 70 && s.share >= 8);
   strategicRisk.forEach(s => {
     const worst = KPIS.filter(k => s.points[k.key] !== null).map(k => ({ k, gap: 100 - s.points[k.key], w: s.wEff[k.key] })).sort((a, b) => b.gap * b.w - a.gap * a.w)[0];
-    out.push(`<b>${esc(s.name)}</b> holds ${s.share.toFixed(0)}% of spend but scores ${s.score.toFixed(0)} (${s.tier}).` + (worst ? ` Biggest drag: ${worst.k.label.toLowerCase()} at ${fmtK(worst.k, s[worst.k.key])} vs. ${fmtK(worst.k, worst.k.target)} target.` : ""));
+    out.push(`<b>${esc(s.name)}</b> holds ${s.share.toFixed(0)}% of spend and scores ${s.score.toFixed(0)} (${s.tier}).` + (worst ? ` Its weakest measure is ${worst.k.label.toLowerCase()}, ${fmtK(worst.k, s[worst.k.key])} against a ${fmtK(worst.k, worst.k.target)} target.` : ""));
   });
   const movers = list.filter(s => s.change !== null).sort((a, b) => a.change - b.change);
   if (movers.length) {
@@ -364,7 +372,7 @@ function renderInsights({ list, total }) {
   const noPrice = W.price > 0 ? list.filter(s => s.price === null) : [];
   if (noPrice.length) out.push(`${noPrice.length} supplier${noPrice.length > 1 ? "s have" : " has"} no agreed_value in this period, so price isn't scored for ${noPrice.length > 1 ? "them" : "it"}; the other KPIs are reweighted to 100%.`);
   document.getElementById("insights").innerHTML = out.map(x => `<li>${x}</li>`).join("");
-  document.getElementById("findings-note").textContent = "Generated from the data for the selected period and category";
+  document.getElementById("findings-note").textContent = "For the selected period and category";
 }
 
 /* ---------- table ---------- */
@@ -534,7 +542,7 @@ function drawMatrix({ list }) {
     `<span class="note">Dashed lines: Approved cutoff (70) and median spend</span>`;
 }
 
-/* ---------- weights editor ("How the score works") ---------- */
+/* ---------- weights editor ("Scoring") ---------- */
 function renderMethod() {
   document.getElementById("method-table").innerHTML =
     `<thead><tr><th class="l">Use</th><th class="l">KPI</th><th>Weight</th><th>Floor (0 pts)</th><th>Target (100 pts)</th><th>How it's measured</th></tr></thead><tbody>` +
@@ -648,7 +656,7 @@ function validate(table, w = W) {
   if (missBase.length || missKpi.length) {
     const e = [];
     if (missBase.length) e.push(`Missing column${missBase.length > 1 ? "s" : ""}: ${missBase.join(", ")}. Row 1 must hold the template's column names (download the template above).`);
-    missKpi.forEach(k => e.push(`${k.label} is turned on but the file has no ${k.cols.filter(c => !head.includes(c)).join(" or ")} column. Add it, or turn ${k.label} off under "How the score works" and load the file again.`));
+    missKpi.forEach(k => e.push(`${k.label} is turned on but the file has no ${k.cols.filter(c => !head.includes(c)).join(" or ")} column. Add it, or turn ${k.label} off under "Scoring" and load the file again.`));
     return { errs: e };
   }
   if (table.length < 2) return { errs: ["The header row is there but there are no data rows."] };
@@ -712,7 +720,7 @@ function showMsg(kind, text, list) {
 function setBadge(own, label) {
   document.querySelector(".badge-sample").textContent = own ? "Your data" : "Sample data";
   document.querySelector(".topbar .sub").textContent = own ? `Uploaded${label ? " from " + label : ""} · ${new Set(ROWS.map(r => r.supplier)).size} suppliers · weighted on ${activeKPIs().map(k => k.label.toLowerCase()).join(", ")}`
-    : "Office-supply distributor · 12 suppliers · weighted scoring on delivery, fill rate, quality, invoicing and price";
+    : "A made-up office-supply distributor with 12 suppliers, each scored on delivery, fill rate, quality, invoicing and price.";
 }
 function loadTable(table, label, fileWeights) {
   let note = "", cand = W;
