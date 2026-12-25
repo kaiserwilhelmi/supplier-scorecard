@@ -12,7 +12,7 @@
 <meta property="og:description" content="Score suppliers on delivery, fill rate, quality, invoice accuracy and price, with adjustable weights. Runs on labeled sample data or on your own upload.">
 <meta property="og:url" content="https://dawsonwilhelmi.com/supplier-scorecard/">
 <link rel="canonical" href="https://dawsonwilhelmi.com/supplier-scorecard/">
-<meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
+<meta property="og:image" content="https://dawsonwilhelmi.com/og/supplier-scorecard.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -145,7 +145,26 @@ table.sc-table { width: 100%; border-collapse: collapse; font-variant-numeric: t
 .chart circle[data-n]:focus-visible { stroke: var(--text); stroke-width: 2; }
 .dw-site { margin-bottom: 20px; }
 main:focus { outline: none; }
+/* The script fills the tiles, findings and table after the page first shows. Until it has, everything under the title is
+   hidden, so the page appears once and in place and nothing jumps down the screen. */
+main.pre > :not(.topbar), main.pre ~ footer { visibility: hidden; }
+/* on a phone the table keeps rank, supplier, score, tier and change; the other figures are in the supplier's breakdown */
+@media (max-width: 720px) {
+  table.sc-table { min-width: 0; }
+  .sc-table th.ph, .sc-table td.ph, .scorebar { display: none; }
+  .sc-table th, .sc-table td { padding-left: 5px; padding-right: 5px; }
+  .sc-table th { white-space: normal; }
+  .sc-table td .sup { white-space: normal; }
+}
+/* between a phone and a laptop the bar beside each score leaves first; below that the table scrolls sideways */
+@media (max-width: 1100px) { .scorebar { display: none; } }
+/* the weights table: on a phone "How it's measured" moves under each KPI's name */
+#method-table { min-width: 620px; }
+#method-table .how-ph { display: none; }
+@media (max-width: 720px) { #method-table { min-width: 0; } #method-table .ph { display: none; } #method-table .how-ph { display: block; }
+  #method-table th, #method-table td { padding-left: 5px; padding-right: 5px; } .w-num { width: 54px; } }
 </style>
+<noscript><style>main.pre > :not(.topbar), main.pre ~ footer { visibility: visible; }</style></noscript>
 </head>
 <body>
 <a class="dw-skip" href="#main">Skip to content</a>
@@ -155,7 +174,7 @@ main:focus { outline: none; }
   <a class="dw-me" href="/">Dawson Wilhelmi</a>
   <nav aria-label="Site"><a href="/" class="on">Projects</a><a href="/about/">About</a></nav>
 </header>
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" class="pre">
 
   <div class="topbar">
     <div>
@@ -185,7 +204,7 @@ main:focus { outline: none; }
       <div><h2>Scorecard</h2><span class="note">Each row opens that supplier's breakdown, and each column header sorts the table. Scores below target are shown in red.</span></div>
       <span class="note" id="range-note"></span>
     </div>
-    <div class="tablewrap"><table class="sc-table" id="table"></table></div>
+    <div class="tablewrap dw-scroll"><table class="sc-table" id="table"></table></div>
   </div>
 
   <div class="grid2">
@@ -201,7 +220,7 @@ main:focus { outline: none; }
     <h2>Scoring</h2>
     <p>Each KPI earns 0–100 points on a straight line from its floor (0 points) to its target (100 points), capped at both ends. The composite score is the weighted sum. Calculated from purchase-order data rolled up by month; the change column compares against the same-length period just before.</p>
     <p><b>Set your own weights:</b> type a weight for each KPI or untick the ones you don't track. Weights must add up to 100%. The scores above update right away, and the template you download includes only the columns for the KPIs you use.</p>
-    <div class="tablewrap" style="margin:0"><table id="method-table" style="min-width:620px"></table></div>
+    <div class="tablewrap dw-scroll" style="margin:0"><table id="method-table"></table></div>
     <div class="wbar"><span class="note" id="w-status" aria-live="polite"></span><button class="btn" id="w-fix" hidden>Make total 100%</button><button class="btn" id="w-reset">Reset to defaults</button></div>
     <p><b>Tiers:</b> Preferred 85 and up · Approved 70 to under 85 · Watch 55 to under 70 · Probation under 55.</p>
     <p class="note">KPI definitions follow the SCOR perfect-order components (on time, in full, perfect condition, accurate documents; APICS, 2017) and the supplier-evaluation literature (Weber et al., 1991; Ho et al., 2010). The default weights, floors and targets are this tool's choices, not published benchmarks. Full definitions and citations are in the <a href="#own" class="to-own" style="color:var(--accent)">template</a>.</p>
@@ -231,7 +250,7 @@ main:focus { outline: none; }
   </div>
 
 </main>
-<footer class="dw-foot"><span>© 2026 Dawson Wilhelmi</span><span>Hosted on GitHub Pages</span></footer>
+<footer class="dw-foot"><span>© Dawson Wilhelmi</span><nav aria-label="Contact"><a href="/dawson-wilhelmi-resume.pdf">Résumé</a><a href="mailto:work@dawsonwilhelmi.com">Email</a><a href="https://www.linkedin.com/in/dawsonwilhelmi/" rel="me">LinkedIn</a></nav></footer>
 </div>
 </div>
 
@@ -382,9 +401,9 @@ const cols = () => [
   { key: "score", label: "Score" },
   { key: "tier", label: "Tier", cls: "l", sortVal: s => s.score },
   { key: "change", label: "Δ vs prior" },
-  { key: "spend", label: "Spend" },
-  ...activeKPIs().map(k => ({ key: k.key, label: k.short, kpi: k })),
-  { key: "lead", label: "Lead days" },
+  { key: "spend", label: "Spend", cls: "ph" },
+  ...activeKPIs().map(k => ({ key: k.key, label: k.short, kpi: k, cls: "ph" })),
+  { key: "lead", label: "Lead days", cls: "ph" },
 ];
 function renderTable({ list }) {
   const COLS = cols();
@@ -407,9 +426,9 @@ function renderTable({ list }) {
       case "tier": return `<td class="l"><span class="tier ${s.tier}"><span class="dot"></span>${s.tier}</span></td>`;
       case "change": return s.change === null ? `<td class="chg flat">—</td>` :
         `<td class="chg ${s.change > 1 ? "up" : s.change < -1 ? "down" : "flat"}">${s.change > 1 ? "▲" : s.change < -1 ? "▼" : "•"} ${Math.abs(s.change).toFixed(1)}</td>`;
-      case "spend": return `<td>${fmt$(s.spend)}<div class="cat">${s.share.toFixed(1)}%</div></td>`;
-      case "lead": return `<td>${s.lead === null ? "—" : s.lead.toFixed(1)}</td>`;
-      default: { const k = c.kpi; return s[k.key] === null ? `<td class="note" title="No agreed_value: not scored">n/a</td>` : `<td class="${s.points[k.key] < 60 ? "miss" : ""}">${fmtK(k, s[k.key])}</td>`; }
+      case "spend": return `<td class="ph">${fmt$(s.spend)}<div class="cat">${s.share.toFixed(1)}%</div></td>`;
+      case "lead": return `<td class="ph">${s.lead === null ? "—" : s.lead.toFixed(1)}</td>`;
+      default: { const k = c.kpi; return s[k.key] === null ? `<td class="ph note" title="No agreed_value: not scored">n/a</td>` : `<td class="ph ${s.points[k.key] < 60 ? "miss" : ""}">${fmtK(k, s[k.key])}</td>`; }
     }
   }).join("");
   const t = document.getElementById("table");
@@ -545,14 +564,14 @@ function drawMatrix({ list }) {
 /* ---------- weights editor ("Scoring") ---------- */
 function renderMethod() {
   document.getElementById("method-table").innerHTML =
-    `<thead><tr><th class="l">Use</th><th class="l">KPI</th><th>Weight</th><th>Floor (0 pts)</th><th>Target (100 pts)</th><th>How it's measured</th></tr></thead><tbody>` +
+    `<thead><tr><th class="l">Use</th><th class="l">KPI</th><th>Weight</th><th>Floor (0 pts)</th><th>Target (100 pts)</th><th class="ph">How it's measured</th></tr></thead><tbody>` +
     KPIS.map(k => {
       const on = DRAFT[k.key] > 0, miss = on && !HAS.has(k.key);
       return `<tr class="${on ? "" : "off"}">
         <td class="l"><input type="checkbox" class="w-on" data-k="${k.key}" ${on ? "checked" : ""} aria-label="Use ${k.label}"></td>
-        <td class="l">${k.label}${miss ? `<div class="note" style="color:var(--warn-ink)">Your data has no ${k.cols.join("/")} column, so this KPI is skipped</div>` : ""}</td>
+        <td class="l">${k.label}<div class="note how-ph">${k.how}</div>${miss ? `<div class="note" style="color:var(--warn-ink)">Your data has no ${k.cols.join("/")} column, so this KPI is skipped</div>` : ""}</td>
         <td><span class="w-in"><input type="number" class="w-num" data-k="${k.key}" min="0" max="100" step="1" value="${+DRAFT[k.key].toFixed(2)}" aria-label="${k.label} weight, percent" ${on ? "" : "disabled"}>%</span></td>
-        <td>${fmtK(k, k.floor)}</td><td>${fmtK(k, k.target)}</td><td class="note" style="text-align:right">${k.how}</td></tr>`;
+        <td>${fmtK(k, k.floor)}</td><td>${fmtK(k, k.target)}</td><td class="note ph" style="text-align:right">${k.how}</td></tr>`;
     }).join("") + "</tbody>";
   renderStatus();
 }
@@ -1126,8 +1145,8 @@ document.getElementById("table").addEventListener("keydown", e => {
   e.preventDefault(); const n = tr.dataset.n; state.selected = n; render(); refocus(`#table tr[data-n="${CSS.escape(n)}"]`);
 });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
-renderMethod();
-render();
+try { renderMethod(); render(); }
+finally { document.getElementById("main").classList.remove("pre"); }
 </script>
 <script src="/theme.js" defer></script>
 </body>
